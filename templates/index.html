@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Marks Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a26;
+      --border: #2a2a40;
+      --accent: #7c6aff;
+      --accent2: #ff6ab0;
+      --accent3: #6affd4;
+      --text: #e8e8f0;
+      --muted: #6b6b8a;
+      --success: #4ade80;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      background-image: radial-gradient(ellipse at 20% 50%, rgba(124,106,255,0.08) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 20%, rgba(255,106,176,0.06) 0%, transparent 50%);
+    }
+
+    /* HEADER */
+    header {
+      padding: 2rem 3rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(18,18,26,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .logo-text { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.5px; }
+    .logo-text span { color: var(--accent); }
+    .badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.25rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      color: var(--muted);
+    }
+
+    /* MAIN */
+    main { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem; }
+
+    /* STATS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      position: relative; overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--accent); }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0.6;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.9rem; font-weight: 800; color: var(--text); }
+    .stat-value.accent { color: var(--accent); }
+    .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; font-family: 'DM Mono', monospace; }
+
+    /* LAYOUT */
+    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 1.5rem; }
+
+    /* FORM */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem;
+    }
+    .panel-title {
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--muted); margin-bottom: 1.5rem;
+    }
+    .form-group { margin-bottom: 1.25rem; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; letter-spacing: 0.5px; }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--accent); }
+    input::placeholder { color: var(--muted); }
+
+    .subjects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .subject-item label { font-size: 0.72rem; margin-bottom: 0.3rem; }
+
+    .btn {
+      width: 100%;
+      padding: 0.85rem;
+      border: none; border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+    }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: rgba(124,106,255,0.05); }
+    tbody td {
+      padding: 1rem;
+      font-size: 0.88rem;
+    }
+    .student-name { font-weight: 700; font-size: 0.95rem; }
+    .marks-list {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .avg-badge {
+      font-family: 'DM Mono', monospace;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    .grade-pill {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 100px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .grade-A { background: rgba(74,222,128,0.15); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
+    .grade-B { background: rgba(124,106,255,0.15); color: var(--accent); border: 1px solid rgba(124,106,255,0.3); }
+    .grade-C { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+    .grade-D { background: rgba(251,146,60,0.15); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+    .grade-F { background: rgba(248,113,113,0.15); color: #f87171; border: 1px solid rgba(248,113,113,0.3); }
+
+    .delete-btn {
+      background: none; border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer;
+      padding: 0.3rem 0.6rem; border-radius: 8px;
+      font-size: 0.8rem; transition: all 0.2s;
+    }
+    .delete-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+    .empty-state {
+      text-align: center; padding: 4rem 2rem; color: var(--muted);
+    }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .empty-state p { font-size: 0.9rem; }
+
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.85rem 1.25rem;
+      font-size: 0.88rem; z-index: 999;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.3s ease;
+      max-width: 300px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: var(--success); color: var(--success); }
+    .toast.error { border-color: var(--danger); color: var(--danger); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      header { padding: 1rem 1.5rem; }
+      main { padding: 2rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <div class="logo-text">Marks<span>Track</span></div>
+  </div>
+  <div class="badge">v1.0 · Python + Flask</div>
+</header>
+
+<main>
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Students</div>
+      <div class="stat-value accent" id="stat-total">0</div>
+      <div class="stat-sub">enrolled</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Class Average</div>
+      <div class="stat-value" id="stat-avg">—</div>
+      <div class="stat-sub">out of 100</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Top Performer</div>
+      <div class="stat-value" id="stat-top" style="font-size:1.1rem; padding-top:0.5rem">—</div>
+      <div class="stat-sub">highest average</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pass Rate</div>
+      <div class="stat-value" id="stat-pass">—</div>
+      <div class="stat-sub">% students passing</div>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+    <!-- FORM -->
+    <div class="panel">
+      <div class="panel-title">➕ Add Student</div>
+      <div class="form-group">
+        <label>Student Name</label>
+        <input type="text" id="student-name" placeholder="e.g. Priya Sharma"/>
+      </div>
+      <div class="form-group">
+        <label>Subject Marks (0–100)</label>
+        <div class="subjects-grid">
+          <div class="subject-item">
+            <label>Maths</label>
+            <input type="number" class="mark-input" min="0" max="100" placeholder="85"/>
+          </div>
+          <div class="subject-item">
+            <label>Science</label>
+            <input type="number" class="mark-input" min="0" max="100" placeholder="78"/>
+          </div>
+          <div class="subject-item">
+            <label>English</label>
+            <input type="number" class="mark-input" min="0" max="100" placeholder="90"/>
+          </div>
+          <div class="subject-item">
+            <label>History</label>
+            <input type="number" class="mark-input" min="0" max="100" placeholder="72"/>
+          </div>
+          <div class="subject-item">
+            <label>Computer</label>
+            <input type="number" class="mark-input" min="0" max="100" placeholder="95"/>
+          </div>
+          <div class="subject-item">
+            <label>Telugu</label>
+            <input type="number" class="mark-input" min="0" max="100" placeholder="88"/>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addStudent()">Add Student →</button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="panel">
+      <div class="panel-title">🎓 Student Records</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Marks</th>
+              <th>Avg</th>
+              <th>Grade</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody">
+            <tr><td colspan="6">
+              <div class="empty-state">
+                <div class="empty-icon">📋</div>
+                <p>No students yet. Add one to get started!</p>
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  async function loadStudents() {
+    const res = await fetch('/api/students');
+    const students = await res.json();
+    renderTable(students);
+    loadStats();
+  }
+
+  async function loadStats() {
+    const res = await fetch('/api/stats');
+    const s = await res.json();
+    document.getElementById('stat-total').textContent = s.total;
+    document.getElementById('stat-avg').textContent = s.total ? s.avg : '—';
+    document.getElementById('stat-top').textContent = s.top || '—';
+    document.getElementById('stat-pass').textContent = s.total ? s.pass_rate + '%' : '—';
+  }
+
+  function renderTable(students) {
+    const tbody = document.getElementById('students-tbody');
+    if (!students.length) {
+      tbody.innerHTML = `<tr><td colspan="6">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>No students yet. Add one to get started!</p>
+        </div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = students.map((s, i) => `
+      <tr>
+        <td style="color:var(--muted); font-family:'DM Mono',monospace; font-size:0.8rem">${String(i+1).padStart(2,'0')}</td>
+        <td><div class="student-name">${s.name}</div></td>
+        <td><div class="marks-list">${s.marks.join(', ')}</div></td>
+        <td><div class="avg-badge">${s.average}</div></td>
+        <td><span class="grade-pill grade-${s.grade}">${s.grade} · ${s.status}</span></td>
+        <td><button class="delete-btn" onclick="deleteStudent(${s.id})">✕</button></td>
+      </tr>
+    `).join('');
+  }
+
+  async function addStudent() {
+    const name = document.getElementById('student-name').value.trim();
+    const inputs = document.querySelectorAll('.mark-input');
+    const marks = Array.from(inputs).map(i => parseFloat(i.value)).filter(v => !isNaN(v));
+
+    if (!name) return showToast('Please enter a student name', 'error');
+    if (marks.length < 1) return showToast('Enter at least one mark', 'error');
+
+    const res = await fetch('/api/students', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ name, marks })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error, 'error');
+
+    document.getElementById('student-name').value = '';
+    inputs.forEach(i => i.value = '');
+    showToast(`${data.name} added — Grade ${data.grade}!`, 'success');
+    loadStudents();
+  }
+
+  async function deleteStudent(id) {
+    await fetch(`/api/students/${id}`, { method: 'DELETE' });
+    showToast('Student removed', 'success');
+    loadStudents();
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = 'toast', 3000);
+  }
+
+  loadStudents();
+</script>
+</body>
+</html>
